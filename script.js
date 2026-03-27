@@ -1,10 +1,9 @@
 const booksContainer = document.querySelector('.books');
 const books = document.getElementsByClassName('book');
-const ad = document.querySelector('.adv');
 const body = document.querySelector('body');
 
-function sortBooksByNumber(collection) {
-  return Array.from(collection)
+function sortBooksByNumber(container, collection) {
+  const sorted = Array.from(collection)
     .map(book => {
       const text = book.textContent;
       const match = text.match(/Книга (\d+)/);
@@ -14,6 +13,11 @@ function sortBooksByNumber(collection) {
     })
     .sort((a, b) => a.order - b.order)
     .map(item => item.element);
+
+    container.innerHTML = '';
+    sorted.forEach(book => container.appendChild(book));
+  
+    return sorted;
 }
 
 function sortChapterByNumber(collection) {
@@ -26,7 +30,6 @@ function sortChapterByNumber(collection) {
       const textA = a.textContent;
       const textB = b.textContent;
       
-      // регулярка: первое слово + пробел + вторая часть (цифры/буквы)
       const matchA = textA.match(/^([А-Яа-я]+)\s*([A-ZА-Яа-я\d]+)?/);
       const matchB = textB.match(/^([А-Яа-я]+)\s*([A-ZА-Яа-я\d]+)?/);
       
@@ -44,30 +47,39 @@ function sortChapterByNumber(collection) {
   });
 }
 
-const sortedBooks = sortBooksByNumber(books);
-const sortedChapterBook = sortChapterByNumber(books);
+const sortedBooks = sortBooksByNumber(booksContainer, books);
 
-sortedBooks.forEach(book => booksContainer.appendChild(book));
-
-body.style.backgroundImage = "url('image/you-dont-know-js.jpg')";
-
-document.querySelectorAll('.book h2 a')[2].textContent = "Книга 3. this и Прототипы Объектов";
-
-ad.remove();
-
-
-const sixthBook = sortedBooks[5];
-const ul = sixthBook.querySelector('ul');
-const chapters = Array.from(ul.children);
-
-const chapter7Index = chapters.findIndex(chapter => chapter.textContent.includes('Глава 7'));
-
-if (chapter7Index !== -1) {
-  const newChapter = document.createElement('li');
-  newChapter.textContent = 'Глава 8: За пределами ES6';
-
-  ul.insertBefore(newChapter, chapters[chapter7Index + 1] || null);
+function updateBookTitle(bookIndex, newTitle) {
+  document.querySelectorAll('.book h2 a')[bookIndex].textContent = newTitle;
 }
+
+function removeAd() {
+  document.querySelector('.adv')?.remove();
+}
+
+function setBackground(imagePath) {
+  document.body.style.backgroundImage = `url('${imagePath}')`;
+}
+
+function addChapterAfterChapter(book, newChapterTitle, afterChapterText) {
+  const ul = book.querySelector('ul');
+  const chapters = Array.from(ul.children);
+  const chapterIndex = chapters.findIndex(chapter => chapter.textContent.includes(afterChapterText));
+
+  if (chapterIndex !== -1) {
+    const newChapter = document.createElement('li');
+    newChapter.textContent = newChapterTitle;
+    ul.insertBefore(newChapter, chapters[chapterIndex + 1] || null);
+  }
+}
+
+sortBooksByNumber(booksContainer, books);
+sortChapterByNumber(books);
+updateBookTitle(2, 'Книга 3. this и Прототипы Объектов');
+removeAd();
+setBackground('image/you-dont-know-js.jpg');
+addChapterAfterChapter(sortedBooks[5], 'Глава 8: За пределами ES6', 'Глава 7');
+
 
 
 
